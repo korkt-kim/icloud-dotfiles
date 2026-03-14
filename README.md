@@ -48,3 +48,9 @@ launchctl list | grep opencode
 
 ---
 **주의**: 이 스크립트를 실행하기 전, iCloud Drive가 활성화되어 있고 `dotfiles` 디렉토리가 정상적으로 동기화되어 있는지 확인하세요.
+
+## ❓ 트러블슈팅
+
+- **심볼릭 링크 권한**: `install.sh` 실행 시 권한 오류가 발생하면 `sudo`가 필요할 수 있습니다.
+- **iCloud 동기화**: `yabairc`나 `skhdrc`를 수정했는데 반영되지 않는다면, iCloud Drive 설정에서 해당 파일들이 동기화 대상으로 포함되어 있는지 확인하세요.
+- **WiFi Switcher 로그**: `/tmp/opencode-wifi-switcher.log`를 통해 WiFi 감지 및 설정 전환 여부를 실시간으로 확인할 수 있습니다.
