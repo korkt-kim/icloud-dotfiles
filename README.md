@@ -1,15 +1,15 @@
-# iCloud Dotfiles Sync (yabai & skhd)
+# iCloud Dotfiles Sync (yabai, skhd & opencode)
 
-이 프로젝트는 macOS의 창 관리자인 `yabai`와 단축키 매니저인 `skhd` 설정 파일을 iCloud Drive를 통해 여러 Mac 기기 간에 자동으로 동기화하고 관리하기 위한 도구입니다.
+이 프로젝트는 macOS의 창 관리자인 `yabai`, 단축키 매니저인 `skhd`, 그리고 `opencode` 설정 파일들을 iCloud Drive를 통해 여러 Mac 기기 간에 자동으로 동기화하고 관리하기 위한 도구입니다.
 
 ## 🚀 프로젝트 개요
 
 - **동기화 원본**: iCloud Drive (`~/Library/Mobile Documents/com~apple~CloudDocs/dotfiles/`)
 - **관리 대상**:
-  - `~/.config/yabai/yabairc`
-  - `~/.config/skhd/skhdrc`
-  - `~/.config/skhd/yabai_skhd_shortcuts.md` (선택 사항)
-- **작동 방식**: iCloud Drive에 원본 파일을 두고, 로컬의 `~/.config` 경로에 심볼릭 링크를 생성하여 실시간 동기화를 유지합니다.
+  - `yabai`: `~/.config/yabai/yabairc`
+  - `skhd`: `~/.config/skhd/skhdrc`
+  - `opencode`: `~/.config/opencode/` 디렉토리 전체 (JSON 설정, 스크립트 등)
+  - `WiFi Switcher`: WiFi 환경에 따라 `opencode` 설정을 자동 전환하는 `LaunchAgent` 및 스크립트
 
 ## 📦 설치 및 사용 방법
 
@@ -22,7 +22,7 @@ cd ~/dev/icloud-dotfiles
 ```
 
 ### 2. 설치 스크립트 실행
-스크립트는 iCloud 내의 설정 파일을 확인하고, 로컬 설정 경로에 심볼릭 링크를 생성합니다. (기존 파일이 있다면 `.backup`으로 백업됩니다.)
+스크립트는 iCloud 내의 설정 파일을 확인하고, 로컬 설정 경로(`~/.config`)에 심볼릭 링크를 생성합니다. 또한 WiFi 자동 전환을 위한 `LaunchAgent`를 등록합니다.
 
 ```bash
 chmod +x install.sh
@@ -32,14 +32,19 @@ chmod +x install.sh
 ### 3. 서비스 재시작
 설정이 반영되도록 서비스를 재시작합니다.
 ```bash
+# yabai & skhd
 yabai --restart-service
 skhd --restart-service
+
+# WiFi Switcher (설치 스크립트에서 자동 load 되지만 확인용)
+launchctl list | grep opencode
 ```
 
-## 🛠 구조 설명
+## 🛠 주요 기능: WiFi Config Switcher
 
-- `install.sh`: iCloud의 `dotfiles` 디렉토리와 로컬의 `~/.config`를 연결하는 핵심 스크립트입니다.
-- `iCloud/dotfiles/`: 모든 설정 파일의 실제 데이터가 저장되는 위치입니다. 한 기기에서 수정하면 iCloud를 통해 모든 기기에 즉시 반영됩니다.
+`~/.config/opencode/scripts/switch-opencode-config.sh` 스크립트가 10초마다 현재 연결된 WiFi SSID를 체크합니다.
+- **Office WiFi (HK_office_i)**: `hyundai-*.json` 설정을 사용하도록 교체합니다.
+- **Other WiFi**: `home-*.json` 설정을 사용하도록 교체합니다.
 
 ---
 **주의**: 이 스크립트를 실행하기 전, iCloud Drive가 활성화되어 있고 `dotfiles` 디렉토리가 정상적으로 동기화되어 있는지 확인하세요.
